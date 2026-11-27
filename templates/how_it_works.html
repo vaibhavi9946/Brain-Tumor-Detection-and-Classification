@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<title>
+How It Works - Brain Tumor AI
+</title>
+
+
+<link 
+href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+rel="stylesheet">
+
+
+<style>
+
+body{
+
+background-color:#f8f9fa;
+
+}
+
+
+.step-card{
+
+background:white;
+
+border-radius:15px;
+
+padding:25px;
+
+margin-bottom:20px;
+
+box-shadow:0 4px 10px rgba(0,0,0,0.08);
+
+}
+
+
+.step-number{
+
+font-size:25px;
+
+font-weight:bold;
+
+color:#0d6efd;
+
+}
+
+
+.tech-box{
+
+background:#eef5ff;
+
+padding:15px;
+
+border-radius:10px;
+
+margin-top:15px;
+
+}
+
+
+</style>
+
+
+</head>
+
+
+<body>
+
+
+<nav class="navbar navbar-light bg-white shadow-sm">
+
+
+<div class="container">
+
+
+<a class="navbar-brand fw-bold" href="/">
+Brain Tumor AI
+</a>
+
+
+<a class="btn btn-outline-primary" href="/">
+Back to Home
+</a>
+
+
+</div>
+
+
+</nav>
+
+
+
+
+<div class="container mt-5">
+
+
+<div class="text-center mb-5">
+
+
+<h1 class="text-primary">
+
+How Our AI System Works
+
+</h1>
+
+
+<p class="lead">
+
+Understand how MRI images are analyzed and converted into an AI-assisted report.
+
+</p>
+
+
+</div>
+
+
+
+
+
+<div class="step-card">
+
+
+<div class="step-number">
+
+Step 1: Upload MRI Image
+
+</div>
+
+
+<p>
+
+The user uploads a brain MRI image into the system.
+This image is used as input for the AI model.
+
+</p>
+
+
+<div class="tech-box">
+
+
+<b>Technical Information:</b>
+
+<br>
+
+The Flask application receives the uploaded image and sends it for processing.
+
+</div>
+
+
+</div>
+
+
+
+
+
+
+<div class="step-card">
+
+
+<div class="step-number">
+
+Step 2: Image Preparation
+
+</div>
+
+
+<p>
+
+Before analysis, the image is prepared into a format that the AI system can understand.
+
+</p>
+
+
+<div class="tech-box">
+
+
+<b>Technical Information:</b>
+
+<br>
+
+The image is resized to 150 × 150 pixels and pixel values are normalized between 0 and 1.
+
+</div>
+
+
+</div>
+
+
+
+
+
+
+<div class="step-card">
+
+
+<div class="step-number">
+
+Step 3: AI Image Analysis
+
+</div>
+
+
+<p>
+
+The AI model identifies important patterns from the MRI image and compares them with patterns learned during training.
+
+</p>
+
+
+<div class="tech-box">
+
+
+<b>Technical Information:</b>
+
+<br>
+
+A Convolutional Neural Network (CNN) extracts image features and performs classification.
+
+<br><br>
+
+
+The model classifies images into:
+
+<ul>
+
+<li>Glioma</li>
+
+<li>Meningioma</li>
+
+<li>Pituitary Tumor</li>
+
+<li>No Tumor</li>
+
+</ul>
+
+
+</div>
+
+
+</div>
+
+
+
+
+
+
+
+<div class="step-card">
+
+
+<div class="step-number">
+
+Step 4: Prediction Generation
+
+</div>
+
+
+<p>
+
+The system provides the most likely tumor category along with a confidence score.
+
+</p>
+
+
+<div class="tech-box">
+
+
+<b>Technical Information:</b>
+
+<br>
+
+The final layer produces probability values for each category.
+The category with the highest probability is selected as the prediction.
+
+</div>
+
+
+</div>
+
+
+
+
+
+
+
+<div class="step-card">
+
+
+<div class="step-number">
+
+Step 5: Report Generation
+
+</div>
+
+
+<p>
+
+The system creates an easy-to-understand report containing:
+
+</p>
+
+
+<ul>
+
+<li>Patient details</li>
+
+<li>MRI image</li>
+
+<li>Prediction result</li>
+
+<li>Confidence score</li>
+
+<li>AI explanation</li>
+
+<li>Recommended next steps</li>
+
+</ul>
+
+
+
+<div class="tech-box">
+
+
+<b>Technical Information:</b>
+
+<br>
+
+The Flask backend sends prediction results to the frontend using template rendering.
+
+</div>
+
+
+</div>
+
+
+
+
+
+
+
+<div class="alert alert-warning mt-4">
+
+
+<b>Important Note:</b>
+
+<br>
+
+This system provides AI-assisted preliminary analysis.
+It is designed to support understanding of MRI results and should not replace professional medical diagnosis.
+
+</div>
+
+
+
+
+</div>
+
+
+
+</body>
+
+</html>

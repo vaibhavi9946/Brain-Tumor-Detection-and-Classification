@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tumor Detection System</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<style>
+body{
+    background: linear-gradient(to right,#e0f7fa,#ffffff);
+    min-height:100vh;
+    font-family:Segoe UI;
+}
+
+.container{
+    max-width:650px;
+    padding-top:50px;
+}
+
+.header-box{
+    background: linear-gradient(45deg,#007bff,#00bcd4);
+    color:white;
+    padding:30px;
+    border-radius:15px;
+    box-shadow:0 8px 20px rgba(0,0,0,0.1);
+}
+
+.card{
+    border:none;
+    border-radius:15px;
+    box-shadow:0 4px 20px rgba(0,0,0,0.05);
+}
+
+.btn-primary{
+    background: linear-gradient(135deg,#007bff,#00bcd4);
+    border:none;
+}
+
+.result-title{
+    font-size:22px;
+    font-weight:bold;
+}
+
+.confidence-text{
+    color:#6c757d;
+}
+
+#results img{
+    max-height:350px;
+    border-radius:10px;
+}
+
+.result-info-box{
+    background:#f8f9fa;
+    border-left:5px solid #00bcd4;
+    border-radius:12px;
+    box-shadow:0 4px 12px rgba(0,0,0,0.05);
+}
+
+.result-info-box h5{
+    color:#007bff;
+    font-weight:bold;
+    margin-bottom:15px;
+}
+
+/* Floating Chat Button */
+.chat-toggle-btn{
+    position:fixed;
+    bottom:25px;
+    right:25px;
+    width:60px;
+    height:60px;
+    border:none;
+    border-radius:50%;
+    background:linear-gradient(135deg,#007bff,#00bcd4);
+    color:white;
+    font-size:26px;
+    box-shadow:0 8px 20px rgba(0,0,0,0.2);
+    cursor:pointer;
+    z-index:9999;
+}
+
+/* Chat Window */
+.chat-widget{
+    position:fixed;
+    bottom:100px;
+    right:25px;
+    width:350px;
+    max-width:90%;
+    height:500px;
+    background:white;
+    border-radius:18px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.2);
+    display:none;
+    flex-direction:column;
+    overflow:hidden;
+    z-index:9999;
+}
+
+.chat-header{
+    background:linear-gradient(135deg,#007bff,#00bcd4);
+    color:white;
+    padding:15px;
+    font-weight:bold;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+.chat-messages{
+    flex:1;
+    padding:15px;
+    overflow-y:auto;
+    background:#f8f9fa;
+}
+
+.chat-input-box{
+    display:flex;
+    border-top:1px solid #ddd;
+}
+
+.chat-input-box input{
+    flex:1;
+    border:none;
+    padding:12px;
+    outline:none;
+}
+
+.chat-input-box button{
+    border:none;
+    background:#007bff;
+    color:white;
+    padding:0 18px;
+}
+
+.user-msg{
+    text-align:right;
+    margin-bottom:10px;
+}
+
+.bot-msg{
+    text-align:left;
+    margin-bottom:10px;
+}
+
+.bubble{
+    display:inline-block;
+    padding:10px 14px;
+    border-radius:15px;
+    max-width:80%;
+    word-wrap:break-word;
+}
+
+.user-msg .bubble{
+    background:#007bff;
+    color:white;
+}
+
+.bot-msg .bubble{
+    background:#e9ecef;
+    color:black;
+}
+
+@media print {
+    body * {
+        visibility: hidden;
+    }
+
+    #results, #results * {
+        visibility: visible;
+    }
+
+    #results {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        background: white;
+        padding: 20px;
+    }
+
+    .chat-toggle-btn,
+    .chat-widget,
+    form,
+    .btn-success {
+        display: none !important;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm">
+
+<div class="container-fluid">
+
+<a class="navbar-brand fw-bold" href="/">
+Brain Tumor AI
+</a>
+
+
+<div>
+
+<a class="btn btn-outline-primary" href="/how-it-works">
+How It Works
+</a>
+
+</div>
+
+</div>
+
+</nav>
+
+
+<div class="container">
+
+   <div class="text-center header-box mb-4">
+
+<h1>
+Assistive MRI Brain Tumor Detection System
+</h1>
+
+
+<p>
+Helping you understand MRI reports through AI.
+Get quick preliminary MRI analysis with confidence scores and detailed explanations.
+</p>
+
+
+</div>
+
+   <!-- Upload Form -->
+    <!-- Model Performance Section -->
+
+<div class="card p-4 mb-4">
+
+<h3 class="text-primary">
+Model Performance
+</h3>
+
+
+<p>
+<b>Accuracy:</b> 89%
+</p>
+
+
+<p>
+<b>Evaluated on:</b> Brain MRI test images
+</p>
+
+
+<p>
+<b>Detected Categories:</b>
+</p>
+
+
+<ul>
+
+<li>Glioma</li>
+
+<li>Meningioma</li>
+
+<li>Pituitary Tumor</li>
+
+<li>No Tumor</li>
+
+</ul>
+
+
+</div>
+<div class="card p-4">
+
+<form method="POST" enctype="multipart/form-data">
+
+    <!-- User ID from browser -->
+    <input type="hidden" name="user_id" id="user_id">
+
+
+    <div class="mb-3">
+        <label class="form-label">Name</label>
+
+        <input 
+        type="text"
+        name="name"
+        class="form-control"
+        required>
+
+    </div>
+
+
+    <div class="mb-3">
+        <label class="form-label">Age</label>
+
+        <input 
+        type="number"
+        name="age"
+        class="form-control"
+        required>
+
+    </div>
+
+
+    <div class="mb-3">
+
+    <label class="form-label">Gender</label>
+
+    <select name="gender" class="form-control" required>
+
+        <option value="" selected disabled>
+            Select Gender
+        </option>
+
+        <option value="Male">
+            Male
+        </option>
+
+        <option value="Female">
+            Female
+        </option>
+
+        <option value="Other">
+            Other
+        </option>
+
+    </select>
+
+</div>
+
+    <div class="mb-3">
+
+        <label class="form-label">
+            Select MRI Image
+        </label>
+
+        <input 
+        type="file"
+        name="file"
+        class="form-control"
+        accept="image/*"
+        required>
+
+    </div>
+
+
+    <button class="btn btn-primary w-100">
+        Upload & Detect
+    </button>
+
+
+</form>
+
+</div>
+
+    <!-- Result Section -->
+{% if prediction %}
+
+<div class="card p-4 mt-4" id="results">
+
+    <h3 class="text-primary mb-3">
+        Patient Details
+    </h3>
+
+    <p>
+        <b>Name:</b> {{ name }}
+    </p>
+
+    <p>
+        <b>Age:</b> {{ age }}
+    </p>
+
+    <p>
+        <b>Gender:</b> {{ gender }}
+    </p>
+
+
+    <hr>
+
+
+    <h3 class="text-primary mb-3">
+        MRI Detection Report
+    </h3>
+
+
+    <div class="text-center">
+
+        <h4 class="text-success">
+            Prediction: {{ prediction|capitalize }}
+        </h4>
+
+
+        <p>
+            <b>Confidence:</b> {{ accuracy }}%
+        </p>
+
+
+        <img 
+        src="{{ url_for('static', filename=image_file) }}" 
+        class="img-fluid mt-3 mb-4"
+        style="max-width:350px;">
+
+
+    </div>
+
+
+
+    <div class="result-info-box p-3 mt-3">
+
+
+        <h5>
+            AI Interpretation
+        </h5>
+
+        <p>
+            {{ description }}
+        </p>
+
+
+
+        <h5>
+            Recommended Next Steps
+        </h5>
+
+        <p>
+            {{ next_steps }}
+        </p>
+
+
+
+        <p class="text-muted" style="font-size:14px;">
+
+            Note: This is an AI-assisted preliminary result.
+            It should not replace professional medical diagnosis.
+
+        </p>
+
+
+    </div>
+
+
+
+    <div class="text-center mt-4">
+
+        <button 
+        onclick="window.print()" 
+        class="btn btn-success px-4">
+
+            🖨 Print Report
+
+        </button>
+
+    </div>
+
+
+</div>
+
+
+{% endif %}
+
+<!-- Floating Chat Button -->
+<button id="chatToggleBtn" class="chat-toggle-btn">💬</button>
+
+<!-- Floating Chat Window -->
+<div id="chatWidget" class="chat-widget">
+    <div class="chat-header">
+        Brain Tumor Assistant
+        <span id="closeChat" style="cursor:pointer;">✖</span>
+    </div>
+
+    <div id="chatMessages" class="chat-messages">
+        <div class="bot-msg">
+            <div class="bubble">
+                Hello! Ask me about your MRI result, tumor type, symptoms, or precautions.
+            </div>
+        </div>
+    </div>
+
+    <div class="chat-input-box">
+        <input type="text" id="userInput" placeholder="Ask something...">
+        <button onclick="sendMessage()">Send</button>
+    </div>
+</div>
+
+<script>
+const chatToggleBtn = document.getElementById("chatToggleBtn");
+const chatWidget = document.getElementById("chatWidget");
+const closeChat = document.getElementById("closeChat");
+const chatMessages = document.getElementById("chatMessages");
+const userInput = document.getElementById("userInput");
+
+// Open chat
+chatToggleBtn.addEventListener("click", () => {
+    chatWidget.style.display = "flex";
+});
+
+// Close chat
+closeChat.addEventListener("click", () => {
+    chatWidget.style.display = "none";
+});
+
+// Unique user ID (saved in browser)
+let userId = localStorage.getItem("BrainTumorUserID");
+
+if (!userId) {
+    userId = "user_" + new Date().getTime() + Math.random().toString(36).substring(2, 10);
+    localStorage.setItem("BrainTumorUserID", userId);
+    
+}
+document.getElementById("user_id").value = userId;
+
+// Get MRI result context from Flask/Jinja
+const prediction = "{{ prediction if prediction else '' }}";
+const accuracy = "{{ accuracy if accuracy else '' }}";
+const imageFile = "{{ image_file if image_file else '' }}";
+
+// Load old chat history
+async function loadChatHistory() {
+    try {
+        const response = await fetch(`http://127.0.0.1:8000/history/${userId}`);
+        const data = await response.json();
+
+        chatMessages.innerHTML = "";
+
+        if (!data.messages || data.messages.length === 0) {
+            chatMessages.innerHTML = `
+                <div class="bot-msg">
+                    <div class="bubble">
+                        Hello! Ask me about your MRI result, tumor type, symptoms, or precautions.
+                    </div>
+                </div>
+            `;
+            return;
+        }
+
+        data.messages.forEach(chat => {
+            if (chat.role === "user") {
+                chatMessages.innerHTML += `
+                    <div class="user-msg">
+                        <div class="bubble">${chat.message}</div>
+                    </div>
+                `;
+            } else if (chat.role === "assistant") {
+                chatMessages.innerHTML += `
+                    <div class="bot-msg">
+                        <div class="bubble">${chat.message}</div>
+                    </div>
+                `;
+            }
+        });
+
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+    } catch (error) {
+        console.error("Error loading chat history:", error);
+    }
+}
+
+// Send message
+async function sendMessage() {
+    const message = userInput.value.trim();
+
+    if (!message) return;
+
+    chatMessages.innerHTML += `
+        <div class="user-msg">
+            <div class="bubble">${message}</div>
+        </div>
+    `;
+
+    userInput.value = "";
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+
+    chatMessages.innerHTML += `
+        <div class="bot-msg" id="loadingMsg">
+            <div class="bubble">Typing...</div>
+        </div>
+    `;
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+
+    try {
+        const response = await fetch("http://127.0.0.1:8000/chat", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                user_id: userId,
+                question: message,
+                prediction: prediction,
+                accuracy: accuracy ? accuracy + "%" : "",
+                image_file: imageFile
+            })
+        });
+
+        const data = await response.json();
+
+        const loadingMsg = document.getElementById("loadingMsg");
+        if (loadingMsg) loadingMsg.remove();
+
+        chatMessages.innerHTML += `
+            <div class="bot-msg">
+                <div class="bubble">${data.response}</div>
+            </div>
+        `;
+
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+
+    } catch (error) {
+        const loadingMsg = document.getElementById("loadingMsg");
+        if (loadingMsg) loadingMsg.remove();
+
+        chatMessages.innerHTML += `
+            <div class="bot-msg">
+                <div class="bubble">Error connecting to chatbot backend.</div>
+            </div>
+        `;
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+}
+
+// Press Enter to send
+userInput.addEventListener("keypress", function(event) {
+    if (event.key === "Enter") {
+        sendMessage();
+    }
+});
+
+// Load old chats after page load
+window.addEventListener("load", function () {
+    setTimeout(() => {
+        loadChatHistory();
+    }, 500);
+});
+</script>
+
+</body>
+</html>
